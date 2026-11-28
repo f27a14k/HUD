@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BobStory - ระบบนิเวศเรื่องเล่ากำหนดชะตา</title>
+    <style>
+        :root {
+            --bg-dark: #0d0f12;
+            --card-bg: #161920;
+            --accent: #e63946;
+            --accent-glow: rgba(230, 57, 70, 0.3);
+            --text-main: #f1faee;
+            --text-muted: #a8dadc;
+            --border-color: #2a2f3a;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            padding: 16px 20px;
+            background: #111318;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand { font-weight: 700; font-size: 1.1rem; color: var(--accent); letter-spacing: 1px; }
+        .episode-badge { font-size: 0.8rem; background: #222733; padding: 4px 10px; border-radius: 12px; color: var(--text-muted); }
+        
+        .pov-bar {
+            display: flex;
+            gap: 8px;
+            padding: 12px 20px;
+            background: #13161c;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .pov-btn {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-muted);
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .pov-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .visual-stage {
+            position: relative;
+            height: 180px;
+            overflow: hidden;
+            background: #000;
+        }
+        .visual-bg {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #2b1d26 0%, #090a0d 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            animation: slowZoom 20s infinite alternate ease-in-out;
+        }
+        @keyframes slowZoom {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.12); }
+        }
+        .story-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; text-shadow: 0 2px 10px rgba(0,0,0,0.9); }
+        .mystery-tag { font-size: 0.75rem; color: #ffb703; background: rgba(255, 183, 3, 0.15); padding: 4px 12px; border-radius: 20px; border: 1px solid rgba(255, 183, 3, 0.3); }
+
+        .story-box {
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+            max-height: 260px;
+            line-height: 1.8;
+            font-size: 1rem;
+            color: #e0e0e0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .highlight-word {
+            color: #ff758f;
+            font-weight: 700;
+            border-bottom: 1px dashed #ff758f;
+        }
+
+        .audio-controls {
+            padding: 14px 20px;
+            background: #111318;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .btn-play {
+            background: var(--text-main);
+            color: var(--bg-dark);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-play.playing { background: var(--accent); color: white; }
+        .timer-select {
+            background: #222733;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+        }
+
+        .ecosystem-panel {
+            padding: 16px 20px;
+            background: #14171f;
+        }
+        .panel-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .word-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .word-card {
+            background: #1e222d;
+            border: 1px solid var(--border-color);
+            padding: 10px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+        }
+        .word-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .word-score {
+            background: #111318;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            color: #ffb703;
+        }
+        .btn-next-ep {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #e63946, #b5179e);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .btn-next-ep:active { transform: scale(0.98); }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <div class="brand">🎙️ BOBSTORY</div>
+        <div class="episode-badge" id="ep-badge">ตอนที่ 1 : คืนฝนตก</div>
+    </div>
+
+    <div class="pov-bar">
+        <button class="pov-btn active" onclick="switchPOV('guest', this)">👤 มุมมอง: ผู้มาเยือน</button>
+        <button class="pov-btn" onclick="switchPOV('caretaker', this)">🗝️ มุมมอง: คนเฝ้าบ้าน</button>
+    </div>
+
+    <div class="visual-stage">
+        <div class="visual-bg">
+            <div class="story-title" id="arc-title">ปมปริศนา: บ้านไม้ท้ายซอย</div>
+            <div class="mystery-tag" id="mystery-status">🔍 ปมที่ยังไม่คลาย: เสียงเคาะประตูตอนตีสาม</div>
+        </div>
+    </div>
+
+    <div class="story-box" id="story-content"></div>
+
+    <div class="audio-controls">
+        <button class="btn-play" id="play-btn" onclick="toggleAudio()">🔊 ฟังเสียงเล่าเรื่อง</button>
+        <select class="timer-select" id="sleep-timer" onchange="setSleepTimer()">
+            <option value="0">⏱️ ตั้งเวลาปิด: ปิดอยู่</option>
+            <option value="5">ปิดใน 5 นาที</option>
+            <option value="15">ปิดใน 15 นาที</option>
+            <option value="30">ปิดใน 30 นาที</option>
+        </select>
+    </div>
+
+    <div class="ecosystem-panel">
+        <div class="panel-label">
+            <span>⚡ ให้คะแนนคำศัพท์เพื่อกำหนดตอนต่อไป</span>
+            <span id="auto-status">โหมดอัตโนมัติ: พร้อม</span>
+        </div>
+        <div class="word-grid" id="word-grid"></div>
+        <button class="btn-next-ep" onclick="generateNextEpisode()">สร้างเนื้อเรื่องตอนถัดไปจากคะแนนโหวต ➔</button>
+    </div>
+</div>
+
+<script>
+    const wordEcosystem = [
+        { id: 'w1', word: 'เสียงกระซิบ', score: 12, mood: 'หลอน', nextClue: 'เสียงกระซิบเรียกชื่อคุณมาจากใต้ถุนบ้าน ทั้งที่ไม่มีใครอยู่' },
+        { id: 'w2', word: 'กุญแจสนิม', score: 8, mood: 'สืบสวน', nextClue: 'คุณพบกุญแจดอกเก่าซ่อนอยู่ใต้พรมเช็ดเท้า มันไขเข้ากับห้องปิดตายได้พอดี' },
+        { id: 'w3', word: 'กลิ่นธูป', score: 15, mood: 'อาถรรพ์', nextClue: 'กลิ่นธูปลอยคละคลุ้งขึ้นมาอย่างไม่มีที่มา ทั้งที่ฝนกำลังตกหนัก' },
+        { id: 'w4', word: 'เงาดำ', score: 10, mood: 'ระทึก', nextClue: 'หางตาของคุณเห็นเงาดำตะคุ่มยืนจ้องมองลงมาจากหน้าต่างชั้นสอง' }
+    ];
+
+    let currentState = {
+        episode: 1,
+        pov: 'guest',
+        isPlaying: false,
+        history: {
+            guest: "คืนนั้นฝนตกลงมาอย่างหนัก คุณจำเป็นต้องแวะพักที่บ้านไม้เก่าท้ายซอย บรรยากาศเงียบสงัดจนได้ยินเสียงนาฬิกาเดินชัดเจน ทันใดนั้น... ความรู้สึกเหมือนมีใครบางคนกำลังจ้องมองอยู่ก็แล่นเข้ามาจับขั้วหัวใจ",
+            caretaker: "ผมเฝ้าบ้านหลังนี้มาเกือบยี่สิบปี รู้ดีว่ากฎของที่นี่คือห้ามเปิดประตูรับแขกหลังเที่ยงคืน แต่คืนนี้มีคนแปลกหน้าหลงเข้ามาจนได้ ผมได้แต่ภาวนาว่าเขาจะไม่เผลอไปยุ่งกับของต้องห้ามในบ้าน"
+        }
+    };
+
+    function renderApp() {
+        document.getElementById('ep-badge').innerText = `ตอนที่ ${currentState.episode} : เส้นเรื่องหลัก`;
+        document.getElementById('story-content').innerHTML = formatStoryText(currentState.history[currentState.pov]);
+        renderWordGrid();
+    }
+
+    function formatStoryText(text) {
+        let formatted = text;
+        wordEcosystem.forEach(item => {
+            if (formatted.includes(item.word)) {
+                formatted = formatted.replace(item.word, `<span class="highlight-word">${item.word}</span>`);
+            }
+        });
+        return formatted;
+    }
+
+    function renderWordGrid() {
+        const grid = document.getElementById('word-grid');
+        grid.innerHTML = '';
+        wordEcosystem.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'word-card';
+            card.innerHTML = `<span>${item.word}</span><span class="word-score">+${item.score}</span>`;
+            card.onclick = () => voteWord(item.id);
+            grid.appendChild(card);
+        });
+    }
+
+    function voteWord(id) {
+        const target = wordEcosystem.find(w => w.id === id);
+        if (target) {
+            target.score += 1;
+            renderWordGrid();
+        }
+    }
+
+    function switchPOV(povType, btnElement) {
+        stopAudio();
+        currentState.pov = povType;
+        document.querySelectorAll('.pov-btn').forEach(b => b.classList.remove('active'));
+        btnElement.classList.add('active');
+        renderApp();
+    }
+
+    function generateNextEpisode() {
+        stopAudio();
+        currentState.episode += 1;
+
+        const topWord = [...wordEcosystem].sort((a, b) => b.score - a.score)[0];
+
+        const guestAddition = `<br><br><strong>[ตอนที่ ${currentState.episode}]</strong> ยิ่งดึกบรรยากาศยิ่งกดดัน ท่ามกลางความเงียบ ${topWord.nextClue} คุณตัดสินใจรวบรวมความกล้าเพื่อหาคำตอบให้ได้ว่าเกิดอะไรขึ้นกันแน่`;
+        const caretakerAddition = `<br><br><strong>[ตอนที่ ${currentState.episode}]</strong> ผมได้ยินเสียงความเคลื่อนไหวจากฝั่งห้องพักแขก ดูเหมือนว่าเหตุการณ์ "${topWord.word}" จะเกิดขึ้นแล้วจริงๆ ผมต้องรีบไปที่นั่นก่อนที่ทุกอย่างจะสายเกินไป`;
+
+        currentState.history.guest += guestAddition;
+        currentState.history.caretaker += caretakerAddition;
+
+        document.getElementById('mystery-status').innerText = `🔍 ปมล่าสุด: ปริศนาของ "${topWord.word}" (${topWord.mood})`;
+        
+        renderApp();
+        const storyBox = document.getElementById('story-content');
+        storyBox.scrollTop = storyBox.scrollHeight;
+    }
+
+    function toggleAudio() {
+        if (currentState.isPlaying) {
+            stopAudio();
+        } else {
+            playAudio();
+        }
+    }
+
+    function playAudio() {
+        if (!('speechSynthesis' in window)) {
+            alert('เบราว์เซอร์ของคุณไม่รองรับระบบอ่านออกเสียงอัตโนมัติครับ');
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const plainText = document.getElementById('story-content').innerText;
+        const utterance = new SpeechSynthesisUtterance(plainText);
+        utterance.lang = 'th-TH';
+        utterance.rate = 0.92;
+        utterance.pitch = 0.85;
+
+        utterance.onend = () => {
+            stopAudio();
+        };
+
+        window.speechSynthesis.speak(utterance);
+        currentState.isPlaying = true;
+        const btn = document.getElementById('play-btn');
+        btn.innerText = '⏸️ หยุดเสียงเล่าชั่วคราว';
+        btn.classList.add('playing');
+    }
+
+    function stopAudio() {
+        window.speechSynthesis.cancel();
+        currentState.isPlaying = false;
+        const btn = document.getElementById('play-btn');
+        btn.innerText = '🔊 ฟังเสียงเล่าเรื่อง';
+        btn.classList.remove('playing');
+    }
+
+    let sleepTimeout;
+    function setSleepTimer() {
+        clearTimeout(sleepTimeout);
+        const mins = parseInt(document.getElementById('sleep-timer').value);
+        if (mins > 0) {
+            sleepTimeout = setTimeout(() => {
+                stopAudio();
+                alert('ครบเวลาที่ตั้งไว้แล้ว ระบบหยุดการเล่าเรื่องอัตโนมัติ ฝันดีครับ');
+            }, mins * 60 * 1000);
+        }
+    }
+
+    renderApp();
+</script>
+
+</body>
+</html>
