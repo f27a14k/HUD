@@ -1,0 +1,12 @@
+BROWSER
+  |
+  +-- Story UI
+  +-- Rating
+  +-- Local Cache
+          |
+SERVER
+  +-- Story Engine
+  +-- Universe Engine
+  +-- Analytics
+  +-- Image AI
+  +-- Voice AI

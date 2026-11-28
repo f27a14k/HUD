@@ -1,0 +1,1 @@
+export class Scheduler{every(ms,fn){return setInterval(fn,ms)}} export const scheduler=new Scheduler();

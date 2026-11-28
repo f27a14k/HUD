@@ -1,0 +1,1 @@
+export function validateEvent(e){return !!(e&&e.type&&e.timestamp)}

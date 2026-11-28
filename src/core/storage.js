@@ -1,0 +1,1 @@
+export const DB={load(){return JSON.parse(localStorage.getItem("bobstory")||"{\"year\":1,\"episodes\":[]}")},save(d){localStorage.setItem("bobstory",JSON.stringify(d));}}

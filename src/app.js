@@ -1,0 +1,1 @@
+import {director} from './director.js';document.getElementById('load').onclick=()=>{document.getElementById('out').textContent=JSON.stringify(director(),null,2)};

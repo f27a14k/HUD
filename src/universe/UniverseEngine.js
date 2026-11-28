@@ -1,0 +1,1 @@
+import {stateManager} from "../core/StateManager.js"; export class UniverseEngine{createEvent(type){const ev={id:crypto.randomUUID(),type,timestamp:Date.now()}; stateManager.addEvent(ev); return ev} getWorld(){return stateManager.get().world}} export const universe=new UniverseEngine();

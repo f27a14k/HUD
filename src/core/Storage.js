@@ -1,0 +1,1 @@
+const K="bobstory_state";export const Storage={save:s=>localStorage.setItem(K,JSON.stringify(s)),load:()=>JSON.parse(localStorage.getItem(K)||"null")};

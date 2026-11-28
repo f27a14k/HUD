@@ -1,0 +1,1 @@
+export class EventBus{constructor(){this.events={}} on(t,h){(this.events[t]??=[]).push(h)} emit(t,p){(this.events[t]||[]).forEach(h=>h(p))}} export const eventBus=new EventBus();

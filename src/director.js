@@ -1,0 +1,1 @@
+import {generate} from "./storyGenerator.js";export function nextEpisode(genre,world,char){return {episode:Date.now(),genre,story:generate(genre,world,char)}}

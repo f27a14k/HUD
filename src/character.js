@@ -1,0 +1,1 @@
+export const character={name:"Luna",goal:"ตามหาราชา",trust:50};

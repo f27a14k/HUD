@@ -1,0 +1,1 @@
+export class StateManager{constructor(){this.state={world:{id:"world1",year:1,status:"peace"},events:[]}} get(){return this.state} addEvent(e){this.state.events.push(e)}} export const stateManager=new StateManager();

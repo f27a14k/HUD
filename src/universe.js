@@ -1,0 +1,1 @@
+export const universe={worldId:"world01",year:1,kingMissing:true,popularity:{}};
