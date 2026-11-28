@@ -1,19 +1,17 @@
-BobStory v0.4 Extension
+# BobStory v0.5 Addon
 
-Added Modules:
-1. CharacterMemory
-- remembers characters across browser sessions
-- stores goals, trust, fear, inventory
+ArcEngine
+- createArc(name,description)
+- active()
+- updateProgress(id,progress)
+- list()
 
-2. EventRegistry
-- stores world events
-- tracks ACTIVE/COMPLETED events
+MysteryRegistry
+- create(question,episode)
+- open()
+- resolve(id,answer)
+- all()
 
-3. TimelineEngine
-- creates timeline events
-- queries active events
-
-Integration target:
-Runtime v0.3
-Universe -> Timeline -> EventRegistry -> Story Director
-CharacterMemory -> Story Generator
+ตัวอย่างการใช้งาน
+const arc=arcEngine.createArc("Missing King","ตามหาราชาที่หายตัว")
+const mys=mysteryRegistry.create("ราชาหายไปไหน",1)
