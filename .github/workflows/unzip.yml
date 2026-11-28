@@ -1,0 +1,29 @@
+name: Auto Unzip Files
+
+on:
+  push:
+    paths:
+      - '**.zip' # ทำงานเฉพาะตอนที่มีการอัปโหลดไฟล์ .zip เข้ามา
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip and clean up
+        run: |
+          for file in $(find . -name "*.zip"); do
+            dir=$(dirname "$file")
+            unzip -o "$file" -d "$dir"
+            rm "$file" # ลบไฟล์ .zip ต้นฉบับทิ้งหลังแตกไฟล์เสร็จ
+          done
+
+      - name: Commit extracted files
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add .
+          git commit -m "Auto extract zip files" || exit 0
+          git push
