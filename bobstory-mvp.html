@@ -2,229 +2,248 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BobStory v4 - ระบบนิเวศตัวละครมีชีวิต &amp; เรื่องเล่ากำหนดชะตา</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BobStory v5 - Mobile Audio Ecosystem</title>
     <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-dark: #0a0c10;
             --card-bg: #14171f;
-            --panel-bg: #1b202b;
             --accent: #e63946;
             --accent-glow: rgba(230, 57, 70, 0.35);
             --text-main: #f1faee;
-            --text-muted: #94a3b8;
-            --border-color: #29303d;
-            --active-green: #10b981;
+            --text-muted: #a8dadc;
+            --border-color: #252a34;
+            --success: #2a9d8f;
+            --warning: #e9c46a;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', sans-serif; -webkit-tap-highlight-color: transparent; }
         body {
             background-color: var(--bg-dark);
             color: var(--text-main);
             display: flex;
             justify-content: center;
             min-height: 100vh;
-            padding: 16px;
+            padding: 12px;
         }
         .app-container {
             width: 100%;
-            max-width: 520px;
+            max-width: 480px;
             background: var(--card-bg);
-            border-radius: 22px;
+            border-radius: 20px;
             border: 1px solid var(--border-color);
             overflow: hidden;
             box-shadow: 0 12px 35px rgba(0,0,0,0.85);
             display: flex;
             flex-direction: column;
         }
+        /* Mobile Audio Diagnostic Bar */
+        .diag-bar {
+            background: #1b202b;
+            padding: 8px 14px;
+            font-size: 0.75rem;
+            color: var(--warning);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .diag-status { display: flex; align-items: center; gap: 6px; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+        .dot.ready { background: var(--success); box-shadow: 0 0 8px var(--success); }
+
         .header {
             padding: 14px 18px;
-            background: #0f1117;
+            background: #10131a;
             border-bottom: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
         .brand { font-weight: 600; font-size: 1.05rem; color: var(--accent); letter-spacing: 0.5px; }
-        .episode-badge { font-size: 0.78rem; background: var(--panel-bg); padding: 4px 12px; border-radius: 12px; color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.25); }
-
+        .episode-badge { font-size: 0.78rem; background: #222733; padding: 4px 10px; border-radius: 12px; color: var(--text-muted); }
+        
         /* Dynamic Cast Bar */
         .cast-section {
             padding: 10px 16px;
-            background: #11141c;
+            background: #12151d;
             border-bottom: 1px solid var(--border-color);
         }
-        .cast-label {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            margin-bottom: 8px;
+        .cast-label { font-size: 0.72rem; color: #8d99ae; margin-bottom: 6px; display: flex; justify-content: space-between; }
+        .pov-bar {
             display: flex;
-            justify-content: space-between;
-        }
-        .cast-list {
-            display: flex;
-            gap: 8px;
+            gap: 6px;
             overflow-x: auto;
             padding-bottom: 4px;
         }
-        .cast-btn {
+        .pov-btn {
             flex: 0 0 auto;
             padding: 7px 12px;
             border: 1px solid var(--border-color);
-            background: var(--panel-bg);
-            color: var(--text-main);
-            border-radius: 12px;
+            background: #1a1e29;
+            color: var(--text-muted);
+            border-radius: 10px;
             cursor: pointer;
             font-size: 0.8rem;
+            transition: all 0.2s;
             display: flex;
             align-items: center;
-            gap: 6px;
-            transition: all 0.2s;
+            gap: 5px;
         }
-        .cast-btn.active {
+        .pov-btn.active {
             background: var(--accent);
+            color: white;
             border-color: var(--accent);
-            box-shadow: 0 0 12px var(--accent-glow);
-            font-weight: 600;
+            box-shadow: 0 0 10px var(--accent-glow);
         }
-        .cast-btn.departed {
-            opacity: 0.42;
-            background: #0d0f14;
-            border-style: dashed;
-            cursor: not-allowed;
+        .pov-btn.departed {
+            opacity: 0.45;
+            background: #111318;
             text-decoration: line-through;
-            color: #64748b;
+            cursor: not-allowed;
         }
-        .status-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--active-green);
-        }
-        .cast-btn.departed .status-dot { background: #475569; }
 
         /* Visual Stage */
         .visual-stage {
             position: relative;
-            height: 150px;
+            height: 130px;
             overflow: hidden;
             background: #000;
-            border-bottom: 1px solid var(--border-color);
         }
         .visual-bg {
             width: 100%;
             height: 100%;
-            background: radial-gradient(circle at center, #2d1b24 0%, #08090c 100%);
+            background: radial-gradient(circle at center, #2d1822 0%, #090a0d 100%);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            padding: 16px;
-            animation: slowZoom 22s infinite alternate ease-in-out;
+            padding: 14px;
+            animation: slowZoom 18s infinite alternate ease-in-out;
         }
         @keyframes slowZoom {
             0% { transform: scale(1); }
             100% { transform: scale(1.1); }
         }
-        .story-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; color: #f8fafc; }
-        .event-banner {
-            font-size: 0.75rem;
-            color: #fbbf24;
-            background: rgba(251, 191, 36, 0.12);
-            padding: 4px 12px;
-            border-radius: 20px;
-            border: 1px solid rgba(251, 191, 36, 0.3);
-        }
+        .story-title { font-size: 1.05rem; font-weight: 600; margin-bottom: 6px; text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
+        .mystery-tag { font-size: 0.72rem; color: #ffb703; background: rgba(255, 183, 3, 0.15); padding: 3px 10px; border-radius: 20px; border: 1px solid rgba(255, 183, 3, 0.3); }
 
-        /* Story Box */
+        /* Story Reader Area */
         .story-box {
-            padding: 18px;
+            padding: 16px 18px;
             flex: 1;
             overflow-y: auto;
-            max-height: 240px;
-            line-height: 1.8;
+            max-height: 220px;
+            line-height: 1.75;
             font-size: 0.95rem;
-            color: #e2e8f0;
+            color: #e5e5e5;
             border-bottom: 1px solid var(--border-color);
-        }
-        .system-notice {
-            background: rgba(56, 189, 248, 0.1);
-            border-left: 3px solid #38bdf8;
-            padding: 8px 12px;
-            margin: 10px 0;
-            font-size: 0.82rem;
-            color: #bae6fd;
-            border-radius: 0 8px 8px 0;
         }
         .highlight-word {
-            color: #fb7185;
+            color: #ff758f;
             font-weight: 600;
-            border-bottom: 1px dashed #fb7185;
+            border-bottom: 1px dashed #ff758f;
+        }
+        .event-notice {
+            background: rgba(42, 157, 143, 0.15);
+            border-left: 3px solid var(--success);
+            padding: 6px 10px;
+            margin: 10px 0;
+            font-size: 0.8rem;
+            color: #a8dadc;
+            border-radius: 4px;
         }
 
-        /* Audio & Auto-Play Controls */
-        .audio-bar {
-            padding: 10px 16px;
-            background: #0f1117;
-            border-bottom: 1px solid var(--border-color);
+        /* Mobile Audio Controls */
+        .audio-controls {
+            padding: 12px 16px;
+            background: #10131a;
             display: flex;
-            flex-wrap: wrap;
+            flex-direction: column;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .audio-row-main {
+            display: flex;
             gap: 8px;
             align-items: center;
-            justify-content: space-between;
         }
-        .btn-control {
-            padding: 7px 14px;
-            border-radius: 18px;
+        .btn-play {
+            flex: 2;
+            background: var(--text-main);
+            color: var(--bg-dark);
+            border: none;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-play.playing { background: var(--accent); color: white; }
+        .btn-test {
+            flex: 1;
+            background: #222733;
+            color: var(--warning);
             border: 1px solid var(--border-color);
-            background: var(--panel-bg);
-            color: var(--text-main);
+            padding: 10px 8px;
+            border-radius: 12px;
             font-size: 0.8rem;
             cursor: pointer;
-            font-weight: 600;
-            transition: 0.2s;
         }
-        .btn-play { background: #f8fafc; color: #0f172a; border: none; }
-        .btn-play.playing { background: var(--accent); color: white; }
-        .btn-auto.on { background: rgba(16, 185, 129, 0.2); border-color: var(--active-green); color: #34d399; }
-        .voice-row {
-            width: 100%;
+        .audio-row-sub {
             display: flex;
-            gap: 6px;
-            margin-top: 4px;
+            justify-content: space-between;
+            gap: 8px;
         }
-        .voice-select {
+        .btn-auto {
             flex: 1;
-            background: var(--panel-bg);
+            background: #1d222d;
+            color: #8d99ae;
+            border: 1px solid var(--border-color);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+        .btn-auto.on {
+            background: rgba(42, 157, 143, 0.2);
+            color: var(--success);
+            border-color: var(--success);
+        }
+        .timer-select {
+            flex: 1;
+            background: #1d222d;
             color: var(--text-muted);
             border: 1px solid var(--border-color);
-            padding: 5px 8px;
+            padding: 6px 8px;
             border-radius: 8px;
-            font-size: 0.75rem;
+            font-size: 0.78rem;
         }
 
-        /* Choices & Word Synthesis */
-        .choice-panel {
+        /* Choice & Ecosystem Panel */
+        .ecosystem-panel {
             padding: 14px 16px;
-            background: #12151e;
+            background: #13161f;
         }
-        .panel-header {
+        .panel-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
-            font-size: 0.78rem;
-            color: var(--text-muted);
         }
-        .btn-reroll {
-            background: transparent;
-            border: 1px solid #475569;
-            color: #cbd5e1;
-            padding: 3px 10px;
+        .synth-badge {
+            background: rgba(230, 57, 70, 0.15);
+            color: #ff758f;
+            padding: 2px 8px;
             border-radius: 8px;
             font-size: 0.72rem;
-            cursor: pointer;
         }
         .choice-list {
             display: flex;
@@ -232,399 +251,407 @@
             gap: 8px;
         }
         .choice-btn {
-            background: var(--panel-bg);
+            background: #1c202b;
             border: 1px solid var(--border-color);
-            padding: 10px 14px;
+            padding: 10px 12px;
             border-radius: 12px;
             color: var(--text-main);
             text-align: left;
             cursor: pointer;
+            font-size: 0.85rem;
             transition: 0.2s;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
         }
-        .choice-btn:hover {
-            border-color: var(--accent);
-            background: #232938;
-        }
-        .choice-text { font-size: 0.85rem; line-height: 1.4; }
-        .word-pill {
-            flex-shrink: 0;
-            background: rgba(230, 57, 70, 0.18);
-            color: #fda4af;
-            border: 1px solid rgba(230, 57, 70, 0.35);
-            padding: 3px 8px;
+        .choice-btn:active { background: var(--accent); border-color: var(--accent); }
+        .choice-word-tag {
+            font-size: 0.7rem;
+            background: #111318;
+            color: #ffb703;
+            padding: 2px 8px;
             border-radius: 8px;
-            font-size: 0.72rem;
+            flex-shrink: 0;
+            margin-left: 8px;
         }
     </style>
 </head>
 <body>
 
 <div class="app-container">
-    <div class="header">
-        <div class="brand">🎙️ BOBSTORY v4</div>
-        <div class="episode-badge" id="ep-badge">ตอนที่ 1 : คืนเปิดฉาก</div>
+    <!-- แถบตรวจจับสถานะเสียงบนมือถือ -->
+    <div class="diag-bar">
+        <div class="diag-status">
+            <span class="dot" id="audio-dot"></span>
+            <span id="audio-diag-text">แตะ "เทสต์เสียง" เพื่อปลดล็อกลำโพงมือถือ</span>
+        </div>
+        <span id="voice-count">กำลังเช็กเสียง...</span>
     </div>
 
-    <!-- แถบตัวละครในเหตุการณ์ (Dynamic Cast) -->
+    <div class="header">
+        <div class="brand">🎙️ BOBSTORY v5</div>
+        <div class="episode-badge" id="ep-badge">ตอนที่ 1</div>
+    </div>
+
+    <!-- แถบตัวละครมีชีวิต (เข้ามา/จากไป) -->
     <div class="cast-section">
         <div class="cast-label">
-            <span>🎭 ตัวละครในเหตุการณ์ (กดสลับมุมมองได้เฉพาะคนที่ยังอยู่ในฉาก)</span>
-            <span id="active-count">อยู่ในฉาก: 2 คน</span>
+            <span>🎭 ตัวละครในเหตุการณ์ (เลือกสลับมุมมองได้)</span>
+            <span id="active-cast-count">อยู่ในฉาก: 2 คน</span>
         </div>
-        <div class="cast-list" id="cast-list"></div>
+        <div class="pov-bar" id="pov-bar"></div>
     </div>
 
-    <!-- หน้าจอแสดงสถานะเหตุการณ์ -->
+    <!-- ภาพบรรยากาศ -->
     <div class="visual-stage">
         <div class="visual-bg">
-            <div class="story-title" id="arc-title">ปมหลัก: คืนฝนตกที่เรือนไม้สัก</div>
-            <div class="event-banner" id="event-banner">📍 เหตุการณ์ปัจจุบัน: ทุกคนเพิ่งมารวมตัวกันที่โถงกลาง</div>
+            <div class="story-title" id="arc-title">ปมปริศนา: คืนฝนตกที่บ้านไม้ท้ายซอย</div>
+            <div class="mystery-tag" id="mystery-status">🔍 ปมเริ่มต้น: เสียงเคาะประตูตอนตีสาม</div>
         </div>
     </div>
 
     <!-- กล่องเนื้อเรื่อง -->
     <div class="story-box" id="story-content"></div>
 
-    <!-- แผงควบคุมเสียงและ Auto-Play -->
-    <div class="audio-bar">
-        <button class="btn-control btn-play" id="play-btn" onclick="toggleAudio()">🔊 ฟังเสียงเล่าเรื่อง</button>
-        <button class="btn-control btn-auto" id="auto-btn" onclick="toggleAutoPlay()">🔄 Auto-Play: ปิด</button>
-        <button class="btn-control" onclick="testVoice()">🔔 เทสต์เสียง</button>
-        <div class="voice-row">
-            <select class="voice-select" id="voice-select"></select>
-            <select class="voice-select" id="sleep-timer" style="max-width: 130px;" onchange="setSleepTimer()">
-                <option value="0">⏱️ ตั้งเวลาปิด: ปิด</option>
-                <option value="10">ปิดใน 10 นาที</option>
-                <option value="20">ปิดใน 20 นาที</option>
+    <!-- แผงควบคุมเสียงสำหรับมือถือ -->
+    <div class="audio-controls">
+        <div class="audio-row-main">
+            <button class="btn-play" id="play-btn" onclick="handlePlayClick()">🔊 ฟังเสียงเล่าเรื่อง</button>
+            <button class="btn-test" onclick="testMobileAudio()">🔔 เทสต์เสียง</button>
+        </div>
+        <div class="audio-row-sub">
+            <button class="btn-auto on" id="auto-btn" onclick="toggleAutoPlay()">🔄 Auto-Play: เปิด</button>
+            <select class="timer-select" id="sleep-timer" onchange="setSleepTimer()">
+                <option value="0">⏱️ ตั้งเวลาปิด: ปิดอยู่</option>
+                <option value="5">ปิดใน 5 นาที</option>
+                <option value="15">ปิดใน 15 นาที</option>
                 <option value="30">ปิดใน 30 นาที</option>
             </select>
         </div>
     </div>
 
-    <!-- แผงทางเลือกที่ระบบคิดคำศัพท์ขึ้นเอง -->
-    <div class="choice-panel">
-        <div class="panel-header">
-            <span id="choice-prompt">⚡ เลือกการกระทำของตัวละครนี้ (ระบบสังเคราะห์คำศัพท์สด):</span>
-            <button class="btn-reroll" onclick="generateDynamicChoices()">🎲 คิดคำศัพท์ใหม่</button>
+    <!-- แผงสร้างคำศัพท์และทางเลือกอัตโนมัติ -->
+    <div class="ecosystem-panel">
+        <div class="panel-label">
+            <span>⚡ เลือกการกระทำของตัวละครนี้</span>
+            <span class="synth-badge" id="current-synth-word">คำศัพท์: กำลังสร้าง...</span>
         </div>
         <div class="choice-list" id="choice-list"></div>
     </div>
 </div>
 
 <script>
-    // คลังวัตถุดิบสำหรับระบบสังเคราะห์คำศัพท์เอง (Autonomous Word Synthesizer)
-    const nouns = ['กระจกเงา', 'เทปคาสเซ็ท', 'สมุดบันทึก', 'กำไลเงิน', 'ตะเกียงเจ้าพายุ', 'รูปถ่ายขาวดำ', 'กล่องดนตรี', 'มีดหมอ', 'วิทยุทรานซิสเตอร์', 'รอยเท้าเปื้อนโคลน'];
-    const adjectives = ['ต้องสาป', 'เปื้อนเลือด', 'ที่หายสาบสูญ', 'ส่งเสียงกระซิบ', 'ปิดตาย', 'เย็นยะเยือก', 'ของคนตาย', 'ไร้ที่มา', 'ซ่อนความลับ', 'สั่นไหวเอง'];
-    const actions = [
-        { verb: 'หยิบขึ้นมาตรวจสอบใกล้ๆ', risk: 'explore', outcome: 'พบสัญลักษณ์ประหลาดสลักอยู่ด้านหลัง' },
-        { verb: 'นำไปซ่อนไว้ไม่ให้คนอื่นเห็น', risk: 'secret', outcome: 'แอบเก็บงำความจริงบางอย่างไว้คนเดียว' },
-        { verb: 'เรียกคนอื่นในบ้านมาดูพร้อมกัน', risk: 'group', outcome: 'ทำให้ทุกคนเริ่มหวาดระแวงซึ่งกันและกัน' }
-    ];
+    // ==========================================
+    // 1. ระบบปลดล็อกเสียงสำหรับมือถือ (Mobile Audio Keep-Alive)
+    // ==========================================
+    let audioUnlocked = false;
+    let availableVoices = [];
+    let isPlaying = false;
+    let isAutoPlay = true;
+    let speechChunks = [];
+    let currentChunkIndex = 0;
 
-    // คลังตัวละครรับเชิญที่ระบบจะสร้างเข้ามาในเหตุการณ์อัตโนมัติ
-    const incomingCharactersPool = [
-        { id: 'c_monk', icon: '🕯️', name: 'สัปเหร่อเฒ่า', role: 'ผู้รู้ประวัติอาถรรพ์ของเรือนไม้สัก', intro: 'จู่ๆ ประตูหน้าบ้านก็ถูกผลักเข้ามา ชายชราท่าทางลึกลับเดินถือตะเกียงเข้ามาหลบฝน พร้อมจ้องมองทุกคนด้วยสายตาไม่ไว้วางใจ' },
-        { id: 'c_reporter', icon: '📸', name: 'นักข่าวสายลึกลับ', role: 'ผู้ตามสืบคดีคนหายเมื่อ 10 ปีก่อน', intro: 'เสียงฝีเท้าดังขึ้นจากระเบียงหลังบ้าน หญิงสาวสะพายกล้องถ่ายรูปปรากฏตัวขึ้น เธอบอกว่าตามรอยเบาะแสมาถึงที่นี่' },
-        { id: 'c_driver', icon: '🚕', name: 'คนขับรถรับจ้าง', role: 'คนนอกที่รถเสียอยู่หน้าซอย', intro: 'เสียงเคาะกระจกหน้าต่างดังรัว ชายหนุ่มในชุดเปียกปอนขอเข้ามาหลบพายุ โดยอ้างว่ารถของเขาดับสนิทอยู่หน้าบ้าน' }
-    ];
-
-    // สถานะหลักของระบบนิเวศ
-    let state = {
-        episode: 1,
-        activeCharId: 'c_guest',
-        isPlaying: false,
-        autoPlay: false,
-        currentChoices: [],
-        sharedTimelineLog: [],
-        characters: [
-            {
-                id: 'c_guest',
-                icon: '👤',
-                name: 'ผู้มาเยือน',
-                status: 'active', // active หรือ departed
-                story: 'คืนนี้พายุฝนโหมกระหน่ำจนคุณต้องแวะพักที่เรือนไม้สักท้ายซอย บรรยากาศในโถงกลางเงียบสงัดจนได้ยินเสียงลมหายใจของตัวเอง'
-            },
-            {
-                id: 'c_keeper',
-                icon: '🗝️',
-                name: 'คนเฝ้าบ้าน',
-                status: 'active',
-                story: 'ผมดูแลเรือนหลังนี้มาครึ่งชีวิต รู้ดีว่าคืนนี้ไม่ควรมีใครอยู่ที่นี่ แต่เมื่อแขกแปลกหน้าก้าวเข้ามาแล้ว ผมก็ต้องจับตาดูทุกฝีก้าว'
-            }
-        ]
-    };
-
-    // 1. สังเคราะห์คำศัพท์ใหม่และสร้างทางเลือกอัตโนมัติ
-    function synthesizeWord() {
-        const n = nouns[Math.floor(Math.random() * nouns.length)];
-        const a = adjectives[Math.floor(Math.random() * adjectives.length)];
-        return `${n}${a}`;
-    }
-
-    function generateDynamicChoices() {
-        const currentChar = state.characters.find(c => c.id === state.activeCharId);
-        if (!currentChar || currentChar.status !== 'active') return;
-
-        state.currentChoices = actions.map((act, index) => {
-            const newWord = synthesizeWord();
-            return {
-                id: index,
-                word: newWord,
-                label: `ตัดสินใจ${act.verb} เมื่อเห็น "${newWord}"`,
-                outcome: act.outcome,
-                risk: act.risk
-            };
-        });
-        renderChoices();
-    }
-
-    // 2. จัดการวงจรชีวิตตัวละคร (สร้างตัวละครใหม่เข้ามา / ให้ตัวละครเก่าจากไป)
-    function updateCharacterLifecycle() {
-        let notices = [];
-
-        // ทุกๆ 2 ตอน ลองส่งตัวละครใหม่เข้ามาร่วมเหตุการณ์ (ถ้ายังมีเหลือในคลัง)
-        if (state.episode % 2 === 0 && incomingCharactersPool.length > 0) {
-            const newCharData = incomingCharactersPool.shift();
-            const newChar = {
-                id: newCharData.id,
-                icon: newCharData.icon,
-                name: newCharData.name,
-                status: 'active',
-                story: `[ตอนที่ ${state.episode} - เข้าสู่เหตุการณ์] ${newCharData.intro} ฉันต้องรีบหาคำตอบให้ได้ว่าเกิดอะไรขึ้นในเรือนหลังนี้`
-            };
-            state.characters.push(newChar);
-            notices.push(`✨ ตัวละครใหม่เข้าร่วมเหตุการณ์: "${newChar.name}" (${newCharData.role})`);
-        }
-
-        // ตั้งแต่ตอนที่ 3 เป็นต้นไป มีโอกาสที่ตัวละครใดตัวละครหนึ่งจะ "จากเหตุการณ์ไป" (เหลืออย่างน้อย 2 คน)
-        const activeChars = state.characters.filter(c => c.status === 'active');
-        if (state.episode >= 3 && activeChars.length > 2 && Math.random() < 0.65) {
-            // สุ่มเลือกตัวละครที่จะจากไป
-            const leavingChar = activeChars[Math.floor(Math.random() * activeChars.length)];
-            leavingChar.status = 'departed';
-            const leaveReasons = [
-                'ตัดสินใจวิ่งฝ่าสายฝนหนีออกจากบ้านไปกลางดึก',
-                'หายตัวไปอย่างไร้ร่องรอยหลังเดินเข้าไปในห้องปิดตาย',
-                'แยกตัวออกไปตามหาความช่วยเหลือข้างนอกและไม่กลับมาอีก'
-            ];
-            const reason = leaveReasons[Math.floor(Math.random() * leaveReasons.length)];
-            leavingChar.story += `<br><br><em>[จบเส้นเรื่องของ ${leavingChar.name}: คุณ${reason}]</em>`;
-            notices.push(`🚪 "${leavingChar.name}" ได้จากเหตุการณ์นี้ไปแล้ว (${reason}) — ไม่สามารถเลือกฟังมุมมองนี้ได้อีก`);
-
-            // หากตัวละครที่กำลังฟังอยู่เป็นคนจากไป ให้ย้ายมุมมองไปตัวละครอื่นที่ยังอยู่ในฉากอัตโนมัติ
-            if (state.activeCharId === leavingChar.id) {
-                const remaining = state.characters.filter(c => c.status === 'active');
-                if (remaining.length > 0) {
-                    state.activeCharId = remaining[0].id;
-                    notices.push(`🔄 ระบบย้ายมุมมองการเล่าไปที่ "${remaining[0].name}" โดยอัตโนมัติ`);
-                }
-            }
-        }
-
-        return notices;
-    }
-
-    // 3. ดำเนินเรื่องเมื่อผู้ฟังเลือกทางเลือก (หรือระบบ Auto-Play เลือกให้)
-    function chooseOption(choiceIndex) {
-        stopAudio();
-        const choice = state.currentChoices[choiceIndex];
-        const actor = state.characters.find(c => c.id === state.activeCharId);
-        if (!choice || !actor) return;
-
-        state.episode += 1;
-
-        // อัปเดตตัวละครเข้า-ออกจากเหตุการณ์
-        const lifecycleNotices = updateCharacterLifecycle();
-        const noticeHtml = lifecycleNotices.map(n => `<div class="system-notice">${n}</div>`).join('');
-
-        // อัปเดตเนื้อเรื่องให้ตัวละครทุกตัวที่ "ยังอยู่ในเหตุการณ์เดียวกัน" สอดคล้องกัน
-        state.characters.forEach(char => {
-            if (char.status === 'active') {
-                if (char.id === actor.id) {
-                    char.story += `${noticeHtml}<br><br><strong>[ตอนที่ ${state.episode}]</strong> คุณตัดสินใจลงมือกับ <span class="highlight-word">${choice.word}</span> และ${choice.outcome} บรรยากาศรอบตัวตึงเครียดขึ้นทันที`;
-                } else {
-                    char.story += `${noticeHtml}<br><br><strong>[ตอนที่ ${state.episode}]</strong> ในจังหวะเดียวกัน คุณสังเกตเห็น "${actor.name}" กำลังยุ่งอยู่กับ <span class="highlight-word">${choice.word}</span> จนเกิดความผิดปกติขึ้นกลางโถงบ้าน`;
-                }
-            }
-        });
-
-        document.getElementById('event-banner').innerText = `📍 เหตุการณ์ล่าสุด: ${actor.name} พบเบาะแส "${choice.word}"`;
-
-        generateDynamicChoices();
-        renderAll();
-
-        // เลื่อนกล่องข้อความลงล่างสุด
-        const box = document.getElementById('story-content');
-        box.scrollTop = box.scrollHeight;
-
-        // ถ้าเปิด Auto-Play อยู่ ให้เริ่มอ่านตอนใหม่ทันที
-        if (state.autoPlay) {
-            setTimeout(() => playAudio(true), 800);
-        }
-    }
-
-    // สลับมุมมองตัวละคร (กดได้เฉพาะคนที่ status === 'active')
-    function switchCharacter(charId) {
-        const target = state.characters.find(c => c.id === charId);
-        if (!target || target.status !== 'active') return;
-        stopAudio();
-        state.activeCharId = charId;
-        generateDynamicChoices();
-        renderAll();
-    }
-
-    // แสดงผลหน้าจอทั้งหมด
-    function renderAll() {
-        document.getElementById('ep-badge').innerText = `ตอนที่ ${state.episode} : เหตุการณ์ต่อเนื่อง`;
-
-        // แสดงรายชื่อตัวละคร
-        const castList = document.getElementById('cast-list');
-        castList.innerHTML = '';
-        let activeCount = 0;
-
-        state.characters.forEach(char => {
-            if (char.status === 'active') activeCount++;
-            const btn = document.createElement('button');
-            btn.className = `cast-btn ${char.id === state.activeCharId ? 'active' : ''} ${char.status === 'departed' ? 'departed' : ''}`;
-            const statusText = char.status === 'active' ? '' : ' (จากไปแล้ว)';
-            btn.innerHTML = `<span class="status-dot"></span><span>${char.icon} ${char.name}${statusText}</span>`;
-            if (char.status === 'active') {
-                btn.onclick = () => switchCharacter(char.id);
-            }
-            castList.appendChild(btn);
-        });
-
-        document.getElementById('active-count').innerText = `อยู่ในฉาก: ${activeCount} คน`;
-
-        // แสดงเนื้อเรื่องของตัวละครปัจจุบัน
-        const currentChar = state.characters.find(c => c.id === state.activeCharId);
-        if (currentChar) {
-            document.getElementById('story-content').innerHTML = currentChar.story;
-            document.getElementById('choice-prompt').innerText = `⚡ ทางเลือกของ "${currentChar.name}" (ระบบสังเคราะห์คำศัพท์สด):`;
-        }
-    }
-
-    function renderChoices() {
-        const list = document.getElementById('choice-list');
-        list.innerHTML = '';
-        state.currentChoices.forEach((c, idx) => {
-            const btn = document.createElement('button');
-            btn.className = 'choice-btn';
-            btn.innerHTML = `<span class="choice-text">${c.label}</span><span class="word-pill">+${c.word}</span>`;
-            btn.onclick = () => chooseOption(idx);
-            list.appendChild(btn);
-        });
-    }
-
-    // ระบบเสียงอ่านภาษาไทยและปลดล็อกเสียงบนมือถือ
-    let voices = [];
     function loadVoices() {
-        voices = window.speechSynthesis.getVoices();
-        const select = document.getElementById('voice-select');
-        select.innerHTML = '';
-        const thVoices = voices.filter(v => v.lang.includes('th'));
-        const displayVoices = thVoices.length > 0 ? thVoices : voices;
-
-        if (displayVoices.length === 0) {
-            const opt = document.createElement('option');
-            opt.text = 'เสียงเริ่มต้นของระบบ (Thai TTS)';
-            select.appendChild(opt);
-        } else {
-            displayVoices.forEach((v, i) => {
-                const opt = document.createElement('option');
-                opt.value = i;
-                opt.text = `${v.name} (${v.lang})`;
-                select.appendChild(opt);
-            });
+        if (!('speechSynthesis' in window)) {
+            document.getElementById('audio-diag-text').innerText = 'เบราว์เซอร์นี้ไม่รองรับเสียงอ่าน';
+            return;
+        }
+        availableVoices = window.speechSynthesis.getVoices();
+        const thVoices = availableVoices.filter(v => v.lang.toLowerCase().includes('th'));
+        document.getElementById('voice-count').innerText = thVoices.length > 0 ? `พบเสียงไทย (${thVoices.length})` : `ใช้เสียงมาตรฐาน`;
+        if (thVoices.length > 0) {
+            document.getElementById('audio-dot').classList.add('ready');
         }
     }
+
     if ('speechSynthesis' in window) {
         loadVoices();
         window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
-    function testVoice() {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance('ทดสอบระบบเสียงเล่าเรื่อง บ็อบสตอรี่ พร้อมทำงานครับ');
-        u.lang = 'th-TH';
-        window.speechSynthesis.speak(u);
+    // ฟังก์ชันปลดล็อกลำโพงมือถือทันทีที่นิ้วแตะปุ่ม
+    function unlockMobileAudio() {
+        if (!audioUnlocked && 'speechSynthesis' in window) {
+            const silentUtterance = new SpeechSynthesisUtterance('');
+            silentUtterance.volume = 0;
+            window.speechSynthesis.speak(silentUtterance);
+            audioUnlocked = true;
+            document.getElementById('audio-dot').classList.add('ready');
+            document.getElementById('audio-diag-text').innerText = 'ปลดล็อกลำโพงมือถือสำเร็จ พร้อมเล่าเรื่อง';
+        }
     }
 
-    function toggleAudio() {
-        if (state.isPlaying) {
+    function testMobileAudio() {
+        unlockMobileAudio();
+        stopAudio();
+        const testMsg = new SpeechSynthesisUtterance('ทดสอบระบบเสียง บ็อบสตอรี่ พร้อมเล่าเรื่องแล้วครับ');
+        testMsg.lang = 'th-TH';
+        const thVoice = availableVoices.find(v => v.lang.toLowerCase().includes('th'));
+        if (thVoice) testMsg.voice = thVoice;
+        testMsg.rate = 0.95;
+        window.speechSynthesis.speak(testMsg);
+    }
+
+    // หั่นข้อความเป็นประโยคสั้นๆ เพื่อป้องกันมือถือตัดเสียงกลางคัน
+    function splitIntoChunks(text) {
+        return text
+            .replace(/\[ตอนที่ \d+\]/g, '')
+            .split(/(?<=[.!?])\s+|
++|(?<=ครับ|ค่ะ|แน่|อยู่|แล้ว|ไป|มา)\s+/)
+            .map(s => s.trim())
+            .filter(s => s.length > 0);
+    }
+
+    function handlePlayClick() {
+        unlockMobileAudio();
+        if (isPlaying) {
             stopAudio();
         } else {
-            playAudio(false);
+            startReadingCurrentStory();
         }
     }
 
-    function playAudio(onlyLatestParagraph) {
+    function startReadingCurrentStory() {
         if (!('speechSynthesis' in window)) return;
         window.speechSynthesis.cancel();
+        
+        const rawText = document.getElementById('story-content').innerText;
+        speechChunks = splitIntoChunks(rawText);
+        currentChunkIndex = 0;
+        isPlaying = true;
+        updatePlayButtonUI(true);
+        speakNextChunk();
+    }
 
-        const box = document.getElementById('story-content');
-        let textToRead = box.innerText;
-        if (onlyLatestParagraph) {
-            const parts = textToRead.split(`[ตอนที่ ${state.episode}]`);
-            if (parts.length > 1) {
-                textToRead = `ตอนที่ ${state.episode} ` + parts[1];
+    function speakNextChunk() {
+        if (!isPlaying) return;
+
+        if (currentChunkIndex >= speechChunks.length) {
+            // อ่านจบตอนแล้ว
+            if (isAutoPlay) {
+                document.getElementById('audio-diag-text').innerText = 'กำลังสร้างตอนต่อไปอัตโนมัติ...';
+                setTimeout(() => {
+                    if (isPlaying && isAutoPlay) {
+                        autoAdvanceStory();
+                    }
+                }, 1500);
+            } else {
+                stopAudio();
             }
+            return;
         }
 
-        const utterance = new SpeechSynthesisUtterance(textToRead);
+        const utterance = new SpeechSynthesisUtterance(speechChunks[currentChunkIndex]);
         utterance.lang = 'th-TH';
-        utterance.rate = 0.95;
-        utterance.pitch = 0.9;
-
-        const thVoices = voices.filter(v => v.lang.includes('th'));
-        const selectedIdx = document.getElementById('voice-select').value;
-        if (thVoices[selectedIdx]) {
-            utterance.voice = thVoices[selectedIdx];
-        }
+        const thVoice = availableVoices.find(v => v.lang.toLowerCase().includes('th'));
+        if (thVoice) utterance.voice = thVoice;
+        utterance.rate = 0.92;
+        utterance.pitch = 0.88;
 
         utterance.onend = () => {
-            stopAudio();
-            // หากเปิด Auto-Play ไว้ ให้ระบบสุ่มเลือกทางเลือกและแต่งตอนต่อไปให้อัตโนมัติ
-            if (state.autoPlay && state.currentChoices.length > 0) {
-                setTimeout(() => {
-                    if (state.autoPlay) {
-                        const randomChoice = Math.floor(Math.random() * state.currentChoices.length);
-                        chooseOption(randomChoice);
-                    }
-                }, 1800);
-            }
+            currentChunkIndex++;
+            speakNextChunk();
+        };
+
+        utterance.onerror = () => {
+            currentChunkIndex++;
+            speakNextChunk();
         };
 
         window.speechSynthesis.speak(utterance);
-        state.isPlaying = true;
-        const btn = document.getElementById('play-btn');
-        btn.innerText = '⏸️ หยุดเสียงเล่า';
-        btn.classList.add('playing');
     }
 
     function stopAudio() {
-        window.speechSynthesis.cancel();
-        state.isPlaying = false;
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+        }
+        isPlaying = false;
+        updatePlayButtonUI(false);
+    }
+
+    function updatePlayButtonUI(playing) {
         const btn = document.getElementById('play-btn');
-        btn.innerText = '🔊 ฟังเสียงเล่าเรื่อง';
-        btn.classList.remove('playing');
+        if (playing) {
+            btn.innerText = '⏸️ หยุดเล่าชั่วคราว';
+            btn.classList.add('playing');
+        } else {
+            btn.innerText = '🔊 ฟังเสียงเล่าเรื่อง';
+            btn.classList.remove('playing');
+        }
     }
 
     function toggleAutoPlay() {
-        state.autoPlay = !state.autoPlay;
+        unlockMobileAudio();
+        isAutoPlay = !isAutoPlay;
         const btn = document.getElementById('auto-btn');
-        if (state.autoPlay) {
-            btn.innerText = '🔄 Auto-Play: เปิดอยู่';
-            btn.classList.add('on');
-            if (!state.isPlaying) playAudio(false);
-        } else {
-            btn.innerText = '🔄 Auto-Play: ปิด';
-            btn.classList.remove('on');
+        btn.innerText = isAutoPlay ? '🔄 Auto-Play: เปิด' : '🔄 Auto-Play: ปิด';
+        btn.classList.toggle('on', isAutoPlay);
+    }
+
+    // ==========================================
+    // 2. ระบบนิเวศตัวละครมีชีวิต & สังเคราะห์คำศัพท์ (Story Ecosystem)
+    // ==========================================
+    const nouns = ['กระจกโบราณ', 'วิทยุทรานซิสเตอร์', 'ตะเกียงเจ้าพายุ', 'สมุดบันทึกขาดๆ', 'หีบไม้สัก', 'รูปถ่ายขาวดำ', 'โทรศัพท์สายหมุน', 'ศาลพระภูมิร้าง'];
+    const adjectives = ['เปื้อนโคลน', 'ส่งเสียงกระซิบ', 'เย็นยะเยือก', 'มีรอยเล็บข่วน', 'เปียกโชก', 'สั่นไหวเองได้', 'มีกลิ่นธูปคละคลุ้ง'];
+
+    const newcomerPool = [
+        { id: 'reporter', name: '📸 นักข่าวสายลึกลับ', intro: 'จู่ๆ มีชายสะพายกล้องเดินฝ่าสายฝนเข้ามาในบ้าน เขาอ้างว่ากำลังตามสืบคดีคนหายที่นี่' },
+        { id: 'monk', name: '📿 พระธุดงค์หลงทาง', intro: 'เสียงเคาะประตูดังขึ้นอีกครั้ง คราวนี้เป็นพระธุดงค์รูปหนึ่งที่มาขอหลบฝนและเตือนเรื่องอาถรรพ์ในบ้าน' },
+        { id: 'driver', name: '🚕 คนขับรถรับจ้าง', intro: 'คนขับรถที่เพิ่งมาส่งแขกตัดสินใจเดินย้อนกลับมา เพราะลืมคืนของสำคัญและเห็นเงาประหลาดที่หน้าต่าง' }
+    ];
+
+    let state = {
+        episode: 1,
+        activeCharId: 'guest',
+        currentWord: '',
+        characters: [
+            {
+                id: 'guest',
+                name: '👤 ผู้มาเยือน',
+                status: 'active',
+                story: 'คืนนั้นฝนตกหนัก คุณจำเป็นต้องแวะพักที่บ้านไม้เก่าท้ายซอย บรรยากาศเงียบสงัดจนได้ยินเสียงนาฬิกาเดินชัดเจน ทันใดนั้นความรู้สึกเหมือนมีใครจ้องมองอยู่ก็แล่นเข้ามาจับขั้วหัวใจ'
+            },
+            {
+                id: 'caretaker',
+                name: '🗝️ คนเฝ้าบ้าน',
+                status: 'active',
+                story: 'ผมเฝ้าบ้านหลังนี้มาเกือบยี่สิบปี รู้ดีว่ากฎของที่นี่คือห้ามเปิดประตูรับแขกหลังเที่ยงคืน แต่คืนนี้มีคนแปลกหน้าหลงเข้ามาจนได้ ผมได้แต่ภาวนาว่าเขาจะไม่ไปยุ่งกับของต้องห้าม'
+            }
+        ]
+    };
+
+    function synthesizeWord() {
+        const n = nouns[Math.floor(Math.random() * nouns.length)];
+        const a = adjectives[Math.floor(Math.random() * adjectives.length)];
+        state.currentWord = `${n}${a}`;
+        document.getElementById('current-synth-word').innerText = `คำศัพท์ใหม่: ${state.currentWord}`;
+    }
+
+    function generateChoices() {
+        const activeChar = state.characters.find(c => c.id === state.activeCharId);
+        const w = state.currentWord;
+        const choiceTemplates = [
+            { text: `เดินเข้าไปตรวจสอบ "${w}" อย่างระมัดระวัง`, action: `ตัดสินใจเดินเข้าไปดู ${w} ใกล้ๆ และพบเบาะแสสำคัญที่ซ่อนอยู่` },
+            { text: `รีบถอยห่างและซ่อนตัวเพื่อสังเกตการณ์`, action: `เลือกที่จะถอยไปซ่อนตัวในมุมมืด จับตาดูความผิดปกติของ ${w} อยู่ห่างๆ` },
+            { text: `ตะโกนเรียกคนอื่นในบ้านให้มาช่วยดู`, action: `ตะโกนเรียกคนอื่นๆ ให้มารวมตัวกันเพื่อเผชิญหน้ากับปริศนาของ ${w}` }
+        ];
+
+        const listEl = document.getElementById('choice-list');
+        listEl.innerHTML = '';
+        choiceTemplates.forEach((ch, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.innerHTML = `<span>${idx + 1}. ${ch.text}</span><span class="choice-word-tag">+1 พลังคำ</span>`;
+            btn.onclick = () => {
+                unlockMobileAudio();
+                advanceStory(ch.action);
+            };
+            listEl.appendChild(btn);
+        });
+    }
+
+    function advanceStory(chosenAction) {
+        state.episode += 1;
+        const w = state.currentWord;
+        let systemNotice = '';
+
+        // 1. สุ่มเพิ่มตัวละครใหม่เข้ามาในเหตุการณ์ (ทุกๆ 2-3 ตอน)
+        if (state.episode % 2 === 0 && newcomerPool.length > 0) {
+            const newcomer = newcomerPool.shift();
+            state.characters.push({
+                id: newcomer.id,
+                name: newcomer.name,
+                status: 'active',
+                story: `[ตอนที่ ${state.episode}] ${newcomer.intro} และสายตาก็ไปสะดุดเข้ากับ "${w}" ที่วางอยู่กลางห้อง`
+            });
+            systemNotice += `<div class="event-notice">✨ ตัวละครใหม่เข้าร่วมเหตุการณ์: <strong>${newcomer.name}</strong></div>`;
         }
+
+        // 2. สุ่มให้ตัวละครบางตัวแยกตัวจากเหตุการณ์ไป (เมื่อมีตัวละครมากกว่า 2 คน)
+        const activeChars = state.characters.filter(c => c.status === 'active');
+        if (activeChars.length > 2 && state.episode % 3 === 0) {
+            // เลือกตัวละครที่ไม่ใช่ตัวที่กำลังฟังอยู่ หรือถ้าจำเป็นต้องจากไปให้ย้ายมุมมองอัตโนมัติ
+            const leavingChar = activeChars[0];
+            leavingChar.status = 'departed';
+            leavingChar.story += `<br><br><em>(เหตุการณ์พลิกผัน: ${leavingChar.name} ตัดสินใจวิ่งฝ่าความมืดออกจากบ้านหลังนี้ไปแล้ว คุณไม่สามารถติดตามมุมมองของเขาได้อีก)</em>`;
+            systemNotice += `<div class="event-notice">🚪 <strong>${leavingChar.name}</strong> ได้จากเหตุการณ์นี้ไปแล้ว</div>`;
+
+            // หากตัวละครที่กำลังฟังอยู่จากไป ให้ส่งไม้ต่อไปตัวละครอื่นที่ยังอยู่ทันที
+            if (state.activeCharId === leavingChar.id) {
+                const remaining = state.characters.find(c => c.status === 'active');
+                if (remaining) {
+                    state.activeCharId = remaining.id;
+                    systemNotice += `<div class="event-notice">🔄 ระบบสลับมุมมองมาที่ <strong>${remaining.name}</strong> อัตโนมัติ</div>`;
+                }
+            }
+        }
+
+        // 3. อัปเดตเนื้อเรื่องให้ตัวละครที่ยังอยู่ในเหตุการณ์ทั้งหมดสอดคล้องกัน
+        state.characters.forEach(char => {
+            if (char.status === 'active') {
+                if (char.id === state.activeCharId) {
+                    char.story += `<br><br><strong>[ตอนที่ ${state.episode}]</strong> คุณ${chosenAction} บรรยากาศรอบตัวตึงเครียดขึ้นเรื่อยๆ${systemNotice}`;
+                } else {
+                    char.story += `<br><br><strong>[ตอนที่ ${state.episode}]</strong> ในเวลาเดียวกัน เหตุการณ์วุ่นวายรอบๆ "${w}" ทำให้ทุกคนในบ้านต้องมารวมตัวกันเพื่อหาทางรอด${systemNotice}`;
+                }
+            }
+        });
+
+        document.getElementById('mystery-status').innerText = `🔍 ปมปัจจุบัน: ความลับของ "${w}"`;
+        synthesizeWord();
+        renderUI();
+
+        if (isPlaying) {
+            startReadingCurrentStory();
+        }
+    }
+
+    function autoAdvanceStory() {
+        const w = state.currentWord;
+        advanceStory(`ตัดสินใจสำรวจความผิดปกติของ ${w} ท่ามกลางความมืด`);
+    }
+
+    function switchPOV(charId) {
+        const target = state.characters.find(c => c.id === charId);
+        if (!target || target.status === 'departed') return;
+        
+        const wasPlaying = isPlaying;
+        stopAudio();
+        state.activeCharId = charId;
+        renderUI();
+        if (wasPlaying) {
+            startReadingCurrentStory();
+        }
+    }
+
+    function renderUI() {
+        document.getElementById('ep-badge').innerText = `ตอนที่ ${state.episode}`;
+        
+        // Render Cast Buttons
+        const povBar = document.getElementById('pov-bar');
+        povBar.innerHTML = '';
+        let activeCount = 0;
+
+        state.characters.forEach(char => {
+            if (char.status === 'active') activeCount++;
+            const btn = document.createElement('button');
+            btn.className = `pov-btn ${char.id === state.activeCharId ? 'active' : ''} ${char.status === 'departed' ? 'departed' : ''}`;
+            btn.innerText = char.status === 'departed' ? `${char.name} (จากไป)` : char.name;
+            if (char.status === 'active') {
+                btn.onclick = () => switchPOV(char.id);
+            }
+            povBar.appendChild(btn);
+        });
+
+        document.getElementById('active-cast-count').innerText = `อยู่ในฉาก: ${activeCount} คน`;
+
+        // Render Story Text
+        const currentChar = state.characters.find(c => c.id === state.activeCharId);
+        const storyBox = document.getElementById('story-content');
+        storyBox.innerHTML = currentChar.story;
+        storyBox.scrollTop = storyBox.scrollHeight;
+
+        generateChoices();
     }
 
     let sleepTimeout;
@@ -633,16 +660,15 @@
         const mins = parseInt(document.getElementById('sleep-timer').value);
         if (mins > 0) {
             sleepTimeout = setTimeout(() => {
-                state.autoPlay = false;
                 stopAudio();
-                alert('ครบเวลาที่ตั้งไว้แล้ว ระบบหยุดการเล่าเรื่องอัตโนมัติ ฝันดีครับ');
+                document.getElementById('audio-diag-text').innerText = 'ครบเวลาตั้งปิดอัตโนมัติแล้ว';
             }, mins * 60 * 1000);
         }
     }
 
     // เริ่มต้นระบบ
-    generateDynamicChoices();
-    renderAll();
+    synthesizeWord();
+    renderUI();
 </script>
 
 </body>
